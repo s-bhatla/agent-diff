@@ -1,5 +1,5 @@
 #!/bin/sh
-# Installs agent-diff for VS Code, vscode-neovim, omp and Claude Code. You can run it again.
+# Installs agent-diff for VS Code, Neovim, omp and Claude Code. You can run it again.
 set -eu
 cd "$(dirname "$0")"
 command -v node >/dev/null || { echo "agent-diff: install Node.js first" >&2; exit 1; }
@@ -16,14 +16,15 @@ else
   echo "    skipped: the 'code' command is not on PATH"
 fi
 
-# vscode-neovim sends the arrows of normal mode to Neovim, so the review keys need a Neovim mapping too.
+# agent-diff-native.lua is the review for Neovim in a terminal. agent-diff.lua is for vscode-neovim, which
+# sends the arrows of normal mode to Neovim, so the review keys need a Neovim mapping too.
 # Neovim runs each plugin/*.lua file of its site folder at startup, and lazy.nvim keeps that folder.
 # The site folder leaves the Neovim config folder alone, so you can still clone a config into it later.
 nvim_site="${XDG_DATA_HOME:-$HOME/.local/share}/${NVIM_APPNAME:-nvim}/site/plugin"
-echo "3/5 Neovim mappings for vscode-neovim: $nvim_site/agent-diff.lua"
+echo "3/5 Neovim plugins: $nvim_site/"
 if command -v nvim >/dev/null || { command -v code >/dev/null && code --list-extensions | grep -qix 'asvetliakov.vscode-neovim'; }; then
   mkdir -p "$nvim_site"
-  cp nvim/agent-diff.lua "$nvim_site/"
+  cp nvim/agent-diff.lua nvim/agent-diff-native.lua "$nvim_site/"
 else
   echo "    skipped: neither nvim nor vscode-neovim found"
 fi
@@ -58,4 +59,4 @@ else
   echo "    skipped: ~/.claude not found"
 fi
 
-echo "Done. Reload your VS Code windows."
+echo "Done. Reload your VS Code windows and restart Neovim."

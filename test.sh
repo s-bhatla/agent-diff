@@ -32,9 +32,17 @@ got=$(git diff --no-renames --name-status "$1" "$2" | tr '\t\n' ': ')
 [ "$(state)" = "$before" ] || fail "repo state changed"
 git status --porcelain | grep -q agent-diff && fail "status shows agent-diff files"
 
+shown=$("$bin" show | grep '^[-+][^-+]' | tr '\n' ' ')
+[ "$shown" = "+new -b -a +changed " ] || fail "show: $shown"
+
 rm .git/agent-diff/review
+[ -z "$("$bin" show 2>&1)" ] || fail "show without a review printed something"
 "$bin" snapshot && "$bin" done
 [ ! -e .git/agent-diff/review ] || fail "review written with no changes"
+
+# An edit of the same size, in the same second as the index update. The agent stops later.
+echo one >keep && git add keep && "$bin" snapshot && echo two >keep && sleep 1.1 && "$bin" done
+[ -s .git/agent-diff/review ] || fail "missed a same-size edit in the same second"
 
 "$bin" snapshot /tmp || fail "non-repo dir should exit 0"
 
